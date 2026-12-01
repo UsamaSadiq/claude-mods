@@ -51,6 +51,13 @@ describe('parsing', () => {
     expect(ticketOf('feature', 'PROJ-12: x')).toBe('PROJ-12')
     expect(ticketOf('feature', 'docs: x')).toBeUndefined()
     expect(ticketOf('dev/changelog-v26-11-0-cut', 'docs: changelog')).toBeUndefined()
+    expect(ticketOf('fix/utf-8-decode', 'fix: decode UTF-8 for ABC-12')).toBe('ABC-12')
+    expect(ticketOf('feat/tls-1-3', 'feat: TLS-1 upgrade')).toBeUndefined()
+  })
+
+  test('a GraphQL error reply names the error', () => {
+    expect(() => parseTrain(JSON.stringify({ data: null, errors: [{ message: 'Bad credentials' }] }))).toThrow('Bad credentials')
+    expect(parseTrain(JSON.stringify({ data: { open: { nodes: [] } } }))).toEqual([])
   })
 })
 

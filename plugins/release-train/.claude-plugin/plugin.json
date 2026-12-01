@@ -1,6 +1,6 @@
 {
   "name": "release-train",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "A pane that tracks your open and recently merged PRs from review through CI, staging and prod",
   "author": { "name": "Usama Sadiq", "url": "https://github.com/UsamaSadiq" },
   "homepage": "https://github.com/UsamaSadiq/claude-mods",

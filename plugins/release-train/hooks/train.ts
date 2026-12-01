@@ -5,7 +5,8 @@ export const LANDED_WINDOW_HOURS = 48
 
 const STAGING_BRANCHES = new Set(['foss-sandbox', 'sandbox', 'staging', 'stage', 'develop', 'dev'])
 const PROD_BRANCHES = new Set(['foss-main', 'production', 'prod', 'release', 'live'])
-const TICKET = /\b([A-Z]{2,}[A-Z0-9]*-\d+)\b/i
+const TICKET = /\b([A-Z]{2,}[A-Z0-9]*-\d+)\b/gi
+const NOT_TICKETS = new Set(['UTF', 'TLS', 'SSL', 'SHA', 'ISO', 'RFC', 'HTTP', 'MD', 'IPV', 'ES', 'PY', 'NODE', 'PG', 'GPT'])
 
 const PR_FIELDS = `... on PullRequest {
   number title url isDraft headRefName baseRefName mergedAt reviewDecision
@@ -47,8 +48,10 @@ const toReview = (decision: string | null | undefined): Review => {
   return 'none'
 }
 
-export const ticketOf = (branch: string, title: string) =>
-  (TICKET.exec(branch) ?? TICKET.exec(title))?.[1]?.toUpperCase()
+const ticketIn = (text: string) =>
+  [...text.matchAll(TICKET)].map(match => match[1]!.toUpperCase()).find(key => !NOT_TICKETS.has(key.split('-')[0]!))
+
+export const ticketOf = (branch: string, title: string) => ticketIn(branch) ?? ticketIn(title)
 
 type RawPr = {
   number?: number
@@ -80,9 +83,14 @@ const toPr = (raw: RawPr): TrainPr => ({
 
 const isPr = (node: Partial<RawPr>): node is RawPr => typeof node.number === 'number' && node.repository !== undefined
 
+type Searches = { open?: { nodes: Partial<RawPr>[] }; merged?: { nodes: Partial<RawPr>[] } }
+type GraphqlReply = { data?: Searches | null; errors?: { message: string }[] }
+
 export const parseTrain = (json: string): TrainPr[] => {
-  const data = JSON.parse(json).data as { open: { nodes: Partial<RawPr>[] }; merged: { nodes: Partial<RawPr>[] } }
-  return [...data.open.nodes, ...data.merged.nodes].filter(isPr).map(toPr)
+  const reply = JSON.parse(json) as GraphqlReply
+  if (!reply.data) throw new Error(reply.errors?.map(e => e.message).join('; ') || 'GitHub returned no data')
+  const nodes = [...(reply.data.open?.nodes ?? []), ...(reply.data.merged?.nodes ?? [])]
+  return nodes.filter(isPr).map(toPr)
 }
 
 const rankOpen = (pr: TrainPr) => {

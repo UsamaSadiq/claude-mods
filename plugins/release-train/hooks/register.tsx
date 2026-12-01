@@ -87,9 +87,12 @@ export const register: Register = on => {
     return { text: `Release Train: ${inFlight(prs).length} PRs in flight.` }
   })
 
-  on('tool.call', { tool: 'Bash' }, async ($, e, next) => {
+  on('tool.call', async ($, e, next) => {
     const ran = await next(e)
-    if (isTrainCommand(e.command)) $.clock.after(AFTER_SHIP_MS, () => void refresh($))
+    const command = (e as unknown as { command?: unknown }).command
+    if (e.tool === 'Bash' && typeof command === 'string' && isTrainCommand(command)) {
+      $.clock.after(AFTER_SHIP_MS, () => void refresh($))
+    }
     return ran
   })
 
