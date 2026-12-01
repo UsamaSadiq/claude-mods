@@ -18,6 +18,7 @@ Small, fun and useful mods for [Claude Code](https://claude.com/claude-code). Ea
 | [release-train](#release-train) | A pane that tracks your PRs from review and CI through staging and prod |
 | [outbox](#outbox) | Holds every Slack message, email and GitHub comment Claude sends until you approve it |
 | [agent-fleet](#agent-fleet) | A pane of the session's subagents with their progress, tokens and last tool call, and a Message box for each |
+| [cmd-tray](#cmd-tray) | Saves the shell commands Claude hands you as cards to copy, pin or put in the prompt, with `/cmd` |
 
 ## Install
 
@@ -31,7 +32,7 @@ Type this at the prompt of a Claude Code terminal session:
 /plugin install usage-band --marketplace UsamaSadiq/claude-mods
 ```
 
-The other mods install the same way: `ringtones`, `cross-fire`, `security-guard`, `session-resume`, `erp-log-nudge`, `render-md`, `urdu-reader`, `release-train`, `outbox` and `agent-fleet`.
+The other mods install the same way: `ringtones`, `cross-fire`, `security-guard`, `session-resume`, `erp-log-nudge`, `render-md`, `urdu-reader`, `release-train`, `outbox`, `agent-fleet` and `cmd-tray`.
 
 The first install asks to add the `UsamaSadiq/claude-mods` marketplace (answer `y`) and which scope to install into. The mod is active right away, with no restart.
 
@@ -260,6 +261,26 @@ FINISHED
 - While agents run, a row above the prompt lists them at any terminal width: `Agents ◐ Upstream sync check 31 tools ◐ Ticket follow-ups 6 tools /fleet`.
 - The pane opens when an agent starts (on a terminal at least 144 columns wide), and a toast says when one starts, finishes or fails. `/fleet` opens it any time.
 - The list refreshes every 2 seconds and only redraws when something changed.
+
+## cmd-tray
+
+When Claude hands you a shell command to run yourself, it is saved as a card, so you don't scroll back for it later. `/cmd` opens them, and `/cmd docker` filters:
+
+```
+Filter [ssh, docker, a project name…]
+3 of 14 saved · matching "docker" · newest first, pinned on top
+★ Read the cookie settings on prod
+  foss-moneta · 2h · read-only
+  ╭──────────────────────────────────────────────╮
+  │ ssh prod 'docker inspect oauth2-proxy | grep…│
+  ╰──────────────────────────────────────────────╯
+  Put in prompt  Copy  Unpin  Delete
+```
+
+- It saves fenced `bash`, `sh`, `shell`, `zsh` and `console` blocks from Claude's replies, plus unlabelled blocks that start with a common CLI (`ssh`, `gh`, `git`, `docker`, `kubectl`, `jq`, …) and inline `` `! cmd` `` commands. The line above each block becomes its title.
+- Each card is marked **read-only** or **changes state**. The second covers commands that delete, redirect into files, push, merge, restart, install, POST or run SQL writes, so a destructive command stands out before you run it.
+- **Put in prompt** places `! <command>` in the prompt box for you to review and press Enter. Nothing runs by itself. **Copy**, **Pin** and **Delete** do what they say.
+- The last 50 are kept across sessions, with pinned cards always kept. A repeated command moves back to the top instead of being saved twice.
 
 ## Using them together
 

@@ -1,0 +1,19 @@
+{
+  "name": "cmd-tray",
+  "version": "1.0.0",
+  "description": "Saves the shell commands Claude hands you as cards you can copy, pin or put in the prompt with !, opened with /cmd",
+  "author": {
+    "name": "Usama Sadiq",
+    "url": "https://github.com/UsamaSadiq"
+  },
+  "homepage": "https://github.com/UsamaSadiq/claude-mods",
+  "repository": "https://github.com/UsamaSadiq/claude-mods",
+  "license": "MIT",
+  "keywords": [
+    "commands",
+    "shell",
+    "snippets",
+    "pane"
+  ],
+  "types": "./types/index.d.ts"
+}

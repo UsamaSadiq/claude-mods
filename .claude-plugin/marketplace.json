@@ -67,6 +67,11 @@
       "name": "agent-fleet",
       "source": "./plugins/agent-fleet",
       "description": "A pane of the session's subagents and teammates: status, progress, tokens, last tool call, and a Message box for each"
+    },
+    {
+      "name": "cmd-tray",
+      "source": "./plugins/cmd-tray",
+      "description": "Saves the shell commands Claude hands you as cards you can copy, pin or put in the prompt with !, opened with /cmd"
     }
   ]
 }
