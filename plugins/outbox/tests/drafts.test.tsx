@@ -1,6 +1,17 @@
 import { describe, expect, test } from 'claude-code/testing'
 
-import { draftOf, editedInput, outcomeOf, refusalOf } from '../hooks/drafts'
+import type { Entry, Outcome } from '../types'
+import { draftOf, editedInput, keepRecent, outcomeOf, refusalOf } from '../hooks/drafts'
+
+const entry = (id: string, outcome: Outcome): Entry => ({ id, outcome, at: 0, service: 'Slack', action: 'message', target: 'C1', body: id })
+
+describe('history', () => {
+  test('waiting messages are never dropped to make room', () => {
+    const all = [entry('new', 'sent'), entry('a', 'sent'), entry('b', 'sent'), entry('held', 'waiting')]
+    expect(keepRecent(all, 2).map(e => e.id)).toEqual(['new', 'held'])
+    expect(keepRecent(all, 10).map(e => e.id)).toEqual(['new', 'a', 'b', 'held'])
+  })
+})
 
 const SLACK = 'mcp__claude_ai_Slack__slack_send_message'
 const GMAIL = 'mcp__claude_ai_Gmail__send_message'

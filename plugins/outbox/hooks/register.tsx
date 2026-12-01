@@ -2,7 +2,7 @@ import { atom, read, update } from 'claude-code'
 import type { EngineInterface, Register } from 'claude-code'
 
 import type { Decision, Draft, Entry, Outcome } from '../types'
-import { draftOf, editedInput, isDecision, outcomeOf, refusalOf } from './drafts'
+import { draftOf, editedInput, isDecision, keepRecent, outcomeOf, refusalOf } from './drafts'
 
 const HISTORY_PANE = 'outbox'
 const CARD_PREFIX = 'outbox-'
@@ -15,7 +15,7 @@ const approved = new Set<string>()
 const cardIdOf = (toolUseId: string) => `${CARD_PREFIX}${toolUseId.replace(/[^A-Za-z0-9_-]/g, '').slice(-48)}`
 
 const record = ($: EngineInterface, entry: Entry) =>
-  update($, entries, all => [entry, ...all.filter(e => e.id !== entry.id)].slice(0, KEEP))
+  update($, entries, all => keepRecent([entry, ...all.filter(e => e.id !== entry.id)], KEEP))
 
 const settle = ($: EngineInterface, id: string, outcome: Outcome, note?: string) =>
   update($, entries, all => all.map(e => (e.id === id ? { ...e, outcome, note } : e)))
@@ -98,6 +98,9 @@ export const register: Register = on => {
       const ran = await next(editedInput(input, draft, decision) as typeof e)
       await settle($, id, ran.deny !== undefined || ran.isError ? 'failed' : 'sent')
       return ran
+    } catch (error) {
+      await settle($, id, 'failed')
+      throw error
     } finally {
       approved.delete(id)
     }

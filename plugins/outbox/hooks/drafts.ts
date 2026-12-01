@@ -1,4 +1,12 @@
-import type { Decision, Draft, Outcome } from '../types'
+import type { Decision, Draft, Entry, Outcome } from '../types'
+
+export const keepRecent = (entries: readonly Entry[], limit: number): Entry[] => {
+  const waiting = entries.filter(e => e.outcome === 'waiting')
+  const room = Math.max(0, limit - waiting.length)
+  const settled = entries.filter(e => e.outcome !== 'waiting').slice(0, room)
+  const kept = new Set([...waiting, ...settled])
+  return entries.filter(e => kept.has(e))
+}
 
 type Input = Record<string, unknown>
 

@@ -1,6 +1,6 @@
 {
   "name": "outbox",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Holds every Slack message, email and GitHub comment Claude sends in a card you approve, edit, revise or discard",
   "author": { "name": "Usama Sadiq", "url": "https://github.com/UsamaSadiq" },
   "homepage": "https://github.com/UsamaSadiq/claude-mods",
