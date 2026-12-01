@@ -257,7 +257,8 @@ FINISHED
 
 - Each agent shows its model, run time, tokens (with the share of its context window), tool-call count, its latest progress line and the call it is making now.
 - **Message** opens a box and sends the text to that agent. A finished subagent is resumed from its transcript with your message.
-- The pane opens when an agent starts (on a terminal at least 144 columns wide), and a toast says when one finishes or fails. `/fleet` opens it any time.
+- While agents run, a row above the prompt lists them at any terminal width: `Agents ◐ Upstream sync check 31 tools ◐ Ticket follow-ups 6 tools /fleet`.
+- The pane opens when an agent starts (on a terminal at least 144 columns wide), and a toast says when one starts, finishes or fails. `/fleet` opens it any time.
 - The list refreshes every 2 seconds and only redraws when something changed.
 
 ## Using them together

@@ -1,7 +1,16 @@
 import { describe, expect, test } from 'claude-code/testing'
 
 import type { FleetAgent } from '../types'
-import { contextShare, describeCall, elapsed, ordered, progressOf, recordCall, shortModel, summary, tokens } from '../hooks/fleet'
+import { contextShare, describeCall, elapsed, ordered, progressOf, recordCall, shortModel, summary, toFleetAgent, tokens } from '../hooks/fleet'
+
+describe('reading the engine list', () => {
+  test('an unknown status reads as running and a missing token count as 0', () => {
+    const read = toFleetAgent({ id: 'x', description: 'd', type: 't', status: 'suspended', label: 'd', startTime: 0, kind: 'local_agent' })
+    expect(read.status).toBe('running')
+    expect(read.tokenCount).toBe(0)
+    expect(contextShare({ ...read, contextWindowSize: 1000 })).toBe(0)
+  })
+})
 
 const agent = (overrides: Partial<FleetAgent>): FleetAgent => ({
   id: 'a1',
@@ -44,6 +53,8 @@ describe('fleet', () => {
     expect(elapsed(0, 185_000)).toBe('3m 5s')
     expect(elapsed(0, 3_900_000)).toBe('1h 5m')
     expect(tokens(182_400)).toBe('182k')
+    expect(tokens(999_950)).toBe('1.0M')
+    expect(tokens(1_250_000)).toBe('1.3M')
     expect(shortModel('claude-opus-5-5')).toBe('opus 5.5')
     expect(shortModel('claude-haiku-4-5-20251001')).toBe('haiku 4.5')
     expect(contextShare(agent({ tokenCount: 50_000, contextWindowSize: 200_000 }))).toBe(25)

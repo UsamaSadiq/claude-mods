@@ -66,9 +66,34 @@ export const register: Register = on => {
 
   on('agent.spawn', async ($, e, next) => {
     const spawned = await next(e)
+    $.ui.toast(`Agent started: ${e.description} · /fleet`)
     void openPane($)
     void poll($)
     return spawned
+  })
+
+  on('ui.render', { component: 'AbovePrompt' }, async ($, e, next) => {
+    const below = await next(e)
+    if (e.props.hasSurvey) return below
+    const live = ordered((await read($, fleet)).agents).filter(isLive)
+    if (live.length === 0) return below
+    const { Box, Text } = $.ui.resolve(e)
+    const activity = (await read($, fleet)).activity
+    const band = (
+      <Box flexDirection="row" flexWrap="wrap">
+        <Text dimColor>Agents </Text>
+        {live.slice(0, 4).map(agent => (
+          <Box key={`band-${agent.id}`} marginRight={2}>
+            <Text color={STATUS_MARK[agent.status].tone}>{STATUS_MARK[agent.status].mark}</Text>
+            <Text> {titleOf(agent)}</Text>
+            <Text dimColor> {activity[agent.id]?.tools ?? 0} tools</Text>
+          </Box>
+        ))}
+        {live.length > 4 && <Text dimColor>+{live.length - 4} </Text>}
+        <Text dimColor>/fleet</Text>
+      </Box>
+    )
+    return below ? <Box flexDirection="column">{below}{band}</Box> : band
   })
 
   on('agent.report', async ($, e, next) => {
@@ -81,10 +106,13 @@ export const register: Register = on => {
   })
 
   on('tool.call', async ($, e, next) => {
-    if (e.agentId) {
+    const agentId = e.agentId
+    if (agentId) {
       const call = describeCall(e.tool, e as unknown as Record<string, unknown>)
-      const at = await $.clock.now()
-      await update($, fleet, f => ({ ...f, activity: recordCall(f.activity, e.agentId!, call, at) }))
+      void $.clock
+        .now()
+        .then(at => update($, fleet, f => ({ ...f, activity: recordCall(f.activity, agentId, call, at) })))
+        .catch(() => undefined)
     }
     return next(e)
   })

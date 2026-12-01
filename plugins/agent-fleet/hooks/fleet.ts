@@ -4,18 +4,22 @@ export const LIVE: ReadonlySet<FleetStatus> = new Set(['pending', 'running', 'wa
 
 export const isLive = (agent: FleetAgent) => LIVE.has(agent.status)
 
-type AgentLike = FleetAgent & Record<string, unknown>
+type AgentLike = Omit<FleetAgent, 'status' | 'tokenCount'> & { status: string; tokenCount?: number } & Record<string, unknown>
+
+const KNOWN: ReadonlySet<string> = new Set<FleetStatus>(['pending', 'running', 'waiting', 'idle', 'completed', 'failed', 'killed'])
+
+const statusOf = (status: string): FleetStatus => (KNOWN.has(status) ? (status as FleetStatus) : 'running')
 
 export const toFleetAgent = ({ id, name, description, type, status, label, startTime, model, tokenCount, contextWindowSize, parentId }: AgentLike): FleetAgent => ({
   id,
   name,
   description,
   type,
-  status,
-  label,
+  status: statusOf(status),
+  label: label ?? description,
   startTime,
   model,
-  tokenCount,
+  tokenCount: Number.isFinite(tokenCount) ? tokenCount! : 0,
   contextWindowSize,
   parentId,
 })
@@ -54,7 +58,10 @@ export const elapsed = (fromMs: number, nowMs: number) => {
   return minutes < 60 ? `${minutes}m ${seconds % 60}s` : `${Math.floor(minutes / 60)}h ${minutes % 60}m`
 }
 
-export const tokens = (count: number) => (count >= 1000 ? `${Math.round(count / 1000)}k` : `${count}`)
+export const tokens = (count: number) => {
+  if (count >= 999_500) return `${(count / 1_000_000).toFixed(1)}M`
+  return count >= 1000 ? `${Math.round(count / 1000)}k` : `${count}`
+}
 
 export const contextShare = (agent: FleetAgent) =>
   agent.contextWindowSize ? Math.round((agent.tokenCount / agent.contextWindowSize) * 100) : undefined
