@@ -62,6 +62,11 @@
       "name": "outbox",
       "source": "./plugins/outbox",
       "description": "Holds every Slack message, email and GitHub comment Claude sends in a card you approve, edit, revise or discard"
+    },
+    {
+      "name": "agent-fleet",
+      "source": "./plugins/agent-fleet",
+      "description": "A pane of the session's subagents and teammates: status, progress, tokens, last tool call, and a Message box for each"
     }
   ]
 }

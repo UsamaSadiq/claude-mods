@@ -17,6 +17,7 @@ Small, fun and useful mods for [Claude Code](https://claude.com/claude-code). Ea
 | [urdu-reader](#urdu-reader) | Opens Urdu from Claude's replies in your browser, joined and right-to-left |
 | [release-train](#release-train) | A pane that tracks your PRs from review and CI through staging and prod |
 | [outbox](#outbox) | Holds every Slack message, email and GitHub comment Claude sends until you approve it |
+| [agent-fleet](#agent-fleet) | A pane of the session's subagents with their progress, tokens and last tool call, and a Message box for each |
 
 ## Install
 
@@ -30,7 +31,7 @@ Type this at the prompt of a Claude Code terminal session:
 /plugin install usage-band --marketplace UsamaSadiq/claude-mods
 ```
 
-The other mods install the same way: `ringtones`, `cross-fire`, `security-guard`, `session-resume`, `erp-log-nudge`, `render-md`, `urdu-reader`, `release-train` and `outbox`.
+The other mods install the same way: `ringtones`, `cross-fire`, `security-guard`, `session-resume`, `erp-log-nudge`, `render-md`, `urdu-reader`, `release-train`, `outbox` and `agent-fleet`.
 
 The first install asks to add the `UsamaSadiq/claude-mods` marketplace (answer `y`) and which scope to install into. The mod is active right away, with no restart.
 
@@ -234,6 +235,30 @@ Esc holds the message without sending it.
 - If the card can't be drawn, for example on a terminal narrower than 144 columns, a Send / Discard / Hold question appears in the terminal instead.
 
 `/outbox` lists the last 30 messages with what happened to each (sent, failed, discarded, sent back or held), each with a Copy button. Slack and Gmail drafts that Claude saves without sending pass through untouched.
+
+## agent-fleet
+
+When Claude runs subagents or teammates in parallel, this pane shows what each one is doing:
+
+```
+2 running · 1 done · 214k tokens
+RUNNING
+◐ Upstream sync check  general-purpose
+  opus 5.5 · 3m 12s · 96k tok (48%) · 31 tools
+  Comparing fork branches against upstream heads
+  ↳ Bash git log upstream/main..foss-main
+  Message
+… Ticket follow-ups  general-purpose
+  sonnet 5.5 · 1m 4s · 22k tok (11%) · 6 tools
+  Message
+FINISHED
+✓ Prod log scan  logger-agent
+```
+
+- Each agent shows its model, run time, tokens (with the share of its context window), tool-call count, its latest progress line and the call it is making now.
+- **Message** opens a box and sends the text to that agent. A finished subagent is resumed from its transcript with your message.
+- The pane opens when an agent starts (on a terminal at least 144 columns wide), and a toast says when one finishes or fails. `/fleet` opens it any time.
+- The list refreshes every 2 seconds and only redraws when something changed.
 
 ## Using them together
 

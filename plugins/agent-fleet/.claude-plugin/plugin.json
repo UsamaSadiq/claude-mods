@@ -1,0 +1,11 @@
+{
+  "name": "agent-fleet",
+  "version": "1.0.0",
+  "description": "A pane of the session's subagents and teammates: status, progress, tokens, last tool call, and a Message box for each",
+  "author": { "name": "Usama Sadiq", "url": "https://github.com/UsamaSadiq" },
+  "homepage": "https://github.com/UsamaSadiq/claude-mods",
+  "repository": "https://github.com/UsamaSadiq/claude-mods",
+  "license": "MIT",
+  "keywords": ["agents", "subagents", "teammates", "pane"],
+  "types": "./types/index.d.ts"
+}
