@@ -1,0 +1,11 @@
+{
+  "name": "release-train",
+  "version": "1.0.0",
+  "description": "A pane that tracks your open and recently merged PRs from review through CI, staging and prod",
+  "author": { "name": "Usama Sadiq", "url": "https://github.com/UsamaSadiq" },
+  "homepage": "https://github.com/UsamaSadiq/claude-mods",
+  "repository": "https://github.com/UsamaSadiq/claude-mods",
+  "license": "MIT",
+  "keywords": ["pull-requests", "ci", "deploy", "pane"],
+  "types": "./types/index.d.ts"
+}

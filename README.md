@@ -15,6 +15,7 @@ Small, fun and useful mods for [Claude Code](https://claude.com/claude-code). Ea
 | [erp-log-nudge](#erp-log-nudge) | Reminds you late on weekdays to log ERP time when today is still empty |
 | [render-md](#render-md) | Renders Markdown files Claude edits in a side pane |
 | [urdu-reader](#urdu-reader) | Opens Urdu from Claude's replies in your browser, joined and right-to-left |
+| [release-train](#release-train) | A pane that tracks your PRs from review and CI through staging and prod |
 
 ## Install
 
@@ -28,7 +29,7 @@ Type this at the prompt of a Claude Code terminal session:
 /plugin install usage-band --marketplace UsamaSadiq/claude-mods
 ```
 
-The other mods install the same way: `ringtones`, `cross-fire`, `security-guard`, `session-resume`, `erp-log-nudge`, `render-md` and `urdu-reader`.
+The other mods install the same way: `ringtones`, `cross-fire`, `security-guard`, `session-resume`, `erp-log-nudge`, `render-md`, `urdu-reader` and `release-train`.
 
 The first install asks to add the `UsamaSadiq/claude-mods` marketplace (answer `y`) and which scope to install into. The mod is active right away, with no restart.
 
@@ -186,6 +187,29 @@ A pane opened by an edit needs a terminal at least 144 columns wide, and below t
 Terminals can't join Urdu letters or lay text right-to-left, so Urdu in Claude's replies comes out broken. When a reply contains Urdu, the status line says so, and `/urdu` opens that reply in your browser: Urdu paragraphs set right-to-left in Nastaliq, English left-to-right, in your light or dark theme. `/urdu <text>` shows any text you pass instead.
 
 The page is written to `/tmp/claude-urdu-reader/last.html`. Nothing is sent anywhere except the font request to Google Fonts.
+
+## release-train
+
+A pane that follows your pull requests from review to production. It lists every open PR you authored on GitHub, plus the ones merged in the last two weeks:
+
+```
+3 in flight · 1 failing · 1 awaiting prod          r refresh
+IN FLIGHT
+PROJ-412 #91 fix: rotate the session cookie name
+review ✓  ci ✗  → sandbox [staging]
+Merge when green  Open
+ON STAGING, NOT YET IN PROD
+◐ bundle #88 #90
+LANDED, LAST 48H
+✓ PROJ-405 #87 → main · 2h ago
+```
+
+- **In flight** puts failing PRs first, then approved PRs with green CI, then running ones, and drafts last. **Merge when green** asks Claude to merge the PR after its checks pass. **Open** opens it in your browser.
+- **On staging, not yet in prod** lists repos whose newest staging merges came after their last prod merge. The lane is read from the base branch: `staging`, `sandbox`, `develop` and similar names are staging, while `production`, `release/*` and similar names are prod.
+- The ticket key (`PROJ-412`) comes from the branch name or the PR title.
+- A toast fires when a PR merges, turns green or red, or gets approved or has changes requested.
+
+The pane opens by itself at the start of a session in a terminal at least 144 columns wide. Otherwise, run `/train`. It refreshes every 3 minutes and a few seconds after a `gh pr merge`, `gh pr create` or `git push`. It needs the [GitHub CLI](https://cli.github.com) signed in (`gh auth login`), and reads only from GitHub.
 
 ## Using them together
 

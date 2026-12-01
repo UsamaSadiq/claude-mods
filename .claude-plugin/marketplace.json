@@ -52,6 +52,11 @@
       "name": "urdu-reader",
       "source": "./plugins/urdu-reader",
       "description": "Opens Urdu from Claude's replies in your browser, joined and right-to-left, with /urdu"
+    },
+    {
+      "name": "release-train",
+      "source": "./plugins/release-train",
+      "description": "A pane that tracks your open and recently merged PRs from review through CI, staging and prod"
     }
   ]
 }
