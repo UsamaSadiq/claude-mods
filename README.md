@@ -16,6 +16,7 @@ Small, fun and useful mods for [Claude Code](https://claude.com/claude-code). Ea
 | [render-md](#render-md) | Renders Markdown files Claude edits in a side pane |
 | [urdu-reader](#urdu-reader) | Opens Urdu from Claude's replies in your browser, joined and right-to-left |
 | [release-train](#release-train) | A pane that tracks your PRs from review and CI through staging and prod |
+| [outbox](#outbox) | Holds every Slack message, email and GitHub comment Claude sends until you approve it |
 
 ## Install
 
@@ -29,7 +30,7 @@ Type this at the prompt of a Claude Code terminal session:
 /plugin install usage-band --marketplace UsamaSadiq/claude-mods
 ```
 
-The other mods install the same way: `ringtones`, `cross-fire`, `security-guard`, `session-resume`, `erp-log-nudge`, `render-md`, `urdu-reader` and `release-train`.
+The other mods install the same way: `ringtones`, `cross-fire`, `security-guard`, `session-resume`, `erp-log-nudge`, `render-md`, `urdu-reader`, `release-train` and `outbox`.
 
 The first install asks to add the `UsamaSadiq/claude-mods` marketplace (answer `y`) and which scope to install into. The mod is active right away, with no restart.
 
@@ -210,6 +211,29 @@ LANDED, LAST 48H
 - A toast fires when a PR merges, turns green or red, or gets approved or has changes requested.
 
 The pane opens by itself at the start of a session in a terminal at least 144 columns wide. Otherwise, run `/train`. It refreshes every 3 minutes and a few seconds after a `gh pr merge`, `gh pr create` or `git push`. It needs the [GitHub CLI](https://cli.github.com) signed in (`gh auth login`), and reads only from GitHub.
+
+## outbox
+
+Claude doesn't send anything in your name without your approval. When it is about to send a Slack message, schedule one, send, reply to or forward a Gmail email, or post a GitHub comment with `gh pr comment`, `gh issue comment`, `gh pr review --body` or `gh api …/comments`, the call stops and a card opens:
+
+```
+Slack message → C0123 (thread)
+╭ Message (edit, then Send edited) ─────────────╮
+│ Deployed the SSO fix to staging, no re-login  │
+│ needed. Prod tomorrow.                        │
+╰────────────────────────────── [Send edited] ──╯
+[ s Send ]  c Copy  d Discard
+Or tell Claude what to change: [shorter, drop …] [Revise]
+Esc holds the message without sending it.
+```
+
+- **Send** posts the message as drafted. **Send edited** posts your edited text instead. Once you approve a message, its tool's usual permission prompt doesn't appear.
+- **Discard** and **Esc** stop the send, and Claude is told not to retry.
+- **Revise** sends your note back so Claude redrafts the message and asks again.
+- A native notification tells you a message is waiting, so you can approve it from another window or your phone.
+- If the card can't be drawn, for example on a terminal narrower than 144 columns, a Send / Discard / Hold question appears in the terminal instead.
+
+`/outbox` lists the last 30 messages with what happened to each (sent, failed, discarded, sent back or held), each with a Copy button. Slack and Gmail drafts that Claude saves without sending pass through untouched.
 
 ## Using them together
 
